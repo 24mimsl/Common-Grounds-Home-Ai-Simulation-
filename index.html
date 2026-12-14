@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Common Ground</title>
+  <link rel="icon" type="image/svg+xml" href="ASSETS/sage-icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- The whole game lives inside this frame -->
+  <main id="game">
+
+    <!-- ============ TITLE SCREEN ============ -->
+    <section id="title-screen" class="screen active" aria-labelledby="game-title">
+      <!-- Soft floor glow + the oval track the doors stand on -->
+      <div class="title-backdrop"></div>
+      <div class="ring-track"></div>
+
+      <div class="title-content">
+        <h1 id="game-title" aria-label="Common Ground">
+          <span class="title-word" aria-hidden="true">C<span class="title-o" id="title-o"><span class="o-eyes" id="o-eyes"><span class="o-eye left"></span><span class="o-eye right"></span></span></span>mmon</span>
+          <span aria-hidden="true">Ground</span>
+        </h1>
+      </div>
+
+      <!-- The 7 doors are built by script.js from the DOORS list -->
+      <div id="door-ring" class="door-ring" role="group" aria-label="Choose a door"></div>
+
+      <!-- Name of the door in front, with arrows to turn the circle -->
+      <div class="door-picker">
+        <button id="ring-prev" class="ring-arrow" type="button" aria-label="Previous door">&#8249;</button>
+        <p id="door-name" class="door-name" aria-live="polite"></p>
+        <button id="ring-next" class="ring-arrow" type="button" aria-label="Next door">&#8250;</button>
+      </div>
+
+      <!-- How many doors are finished (updated by script.js) -->
+      <p id="door-count" class="door-count" aria-live="polite"><span id="count-done" class="count-done">0</span><span class="count-total">/<span id="count-total">7</span></span><span class="count-label">doors completed</span></p>
+
+      <p class="door-prompt">Scroll to turn the circle &middot; click the front door to open it</p>
+    </section>
+
+    <!-- ============ GAME SCREEN ============ -->
+    <section id="game-screen" class="screen" aria-live="polite">
+      <!-- Scene background image -->
+      <div id="scene-bg" class="scene-bg">
+        <!-- Highlights (e.g. red outline around the plates), cropped exactly like the image -->
+        <svg id="scene-highlights" class="scene-highlights" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+        <!-- Characters placed in the image at real-world scale (see `floor` in script.js) -->
+        <div id="scene-props" class="scene-props"></div>
+      </div>
+
+      <!-- Soft white edge fade (stays still while the scene moves) -->
+      <div class="scene-vignette"></div>
+
+      <!-- Character sprites (transparent GIFs) get added here by script.js -->
+      <div id="characters-layer" class="characters-layer"></div>
+
+      <!-- Dialogue box -->
+      <div id="dialogue-box" class="dialogue-box">
+        <div id="speaker" class="speaker" hidden></div>
+        <p id="dialogue-text" class="dialogue-text"></p>
+        <span id="continue-indicator" class="continue-indicator" aria-hidden="true">&#9662;</span>
+      </div>
+
+      <!-- Choice buttons get added here by script.js -->
+      <div id="choices" class="choices"></div>
+
+      <!-- Back to title -->
+      <!-- Back arrow: leave this door and return to the circle of doors -->
+      <button id="menu-btn" class="back-btn" type="button" aria-label="Back to the doors" title="Back to the doors">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7M8 12h12"/></svg>
+      </button>
+    </section>
+
+    <!-- ===================== RESULTS (after all 7 doors) ===================== -->
+    <section id="results-screen" class="screen results-screen" aria-labelledby="results-heading">
+      <div class="results-card">
+        <p class="results-kicker">All 7 doors completed</p>
+        <h2 id="results-heading" class="results-title">Your results</h2>
+
+        <div class="result-block">
+          <div class="result-row">
+            <span class="result-name">Connection with your roommates</span>
+            <span class="result-value"><span id="res-points">0</span> / <span id="res-max">175</span> pts</span>
+          </div>
+          <div class="result-bar points-bar"><span id="res-points-fill" class="result-fill"></span></div>
+          <p id="res-grade" class="result-grade"></p>
+          <!-- the 5 titles, worst to best; yours is highlighted (filled in by script.js) -->
+          <ol id="res-scale" class="grade-scale" aria-label="Connection titles"></ol>
+        </div>
+
+        <div class="result-block">
+          <div class="result-row">
+            <span class="result-name">Reliance on AI (SAGE)</span>
+            <span class="result-value"><span id="res-ai">0</span>%</span>
+          </div>
+          <div class="result-bar ai-bar"><span id="res-ai-fill" class="result-fill"></span></div>
+          <div class="result-ends"><span>0%</span><span>100%</span></div>
+          <p id="res-ai-note" class="result-note"></p>
+        </div>
+
+        <button id="play-again" class="guide-btn primary results-again" type="button">Play again</button>
+      </div>
+    </section>
+
+    <!-- Pop-up: the title's little "o" character rises from the bottom over a
+         blurred background (scenes trigger it with  popup: { after: ms }) -->
+    <div id="o-popup" class="o-popup" aria-hidden="true">
+      <!-- Text the character presents (e.g. the scenario), shown above it -->
+      <div id="ai-card" class="ai-card" aria-live="polite">
+        <p id="ai-label" class="ai-label"></p>
+        <p id="ai-text" class="ai-text"></p>
+        <!-- Live suggestions while the player types -->
+        <div id="ai-suggest" class="ai-suggest" hidden>
+          <p id="ai-tip" class="ai-tip"></p>
+          <button id="ai-chip" class="ai-chip" type="button"></button>
+        </div>
+      </div>
+      <!-- Numbered options that fly out of the character (built by script.js) -->
+      <div id="ai-options" class="ai-options" role="group" aria-label="Options"></div>
+      <!-- Message box the player types into (e.g. "Talk to Marty"), see popup.compose -->
+      <form id="ai-compose" class="ai-compose" autocomplete="off" aria-hidden="true">
+        <label id="compose-label" class="compose-label" for="compose-input"></label>
+        <textarea id="compose-input" class="compose-input" rows="3" spellcheck="true"></textarea>
+        <div class="compose-row">
+          <span class="compose-hint">Tab adds the suggestion · Enter sends · Shift+Enter for a new line</span>
+          <button type="submit" class="compose-send">Send</button>
+        </div>
+      </form>
+      <!-- SAGE: Shared-living Advisor for Getting along Easily (the AI character) -->
+      <button id="o-buddy" class="o-buddy" type="button" aria-label="SAGE, your Shared-living Advisor for Getting along Easily">
+        <span class="o-eyes" id="buddy-eyes"><span class="o-eye left"></span><span class="o-eye right"></span></span>
+      </button>
+    </div>
+
+    <!-- Settings (gear, lower-left, on every screen) -->
+    <div id="settings" class="settings">
+      <button id="settings-btn" class="settings-btn" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settings-panel" title="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="3.2"/>
+          <path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M5.5 18.5l1.8-1.8M16.7 7.3l1.8-1.8"/>
+          <circle cx="12" cy="12" r="6.6"/>
+        </svg>
+      </button>
+      <!-- How to play: opens SAGE's rules card -->
+      <button id="rules-btn" class="settings-btn rules-btn" type="button" aria-label="How to play" title="How to play">?</button>
+      <div id="settings-panel" class="settings-panel" hidden>
+        <p class="settings-title">Settings</p>
+        <label class="settings-row">
+          <span>Show points</span>
+          <input id="toggle-points" type="checkbox" role="switch">
+          <span class="switch" aria-hidden="true"></span>
+        </label>
+        <button id="reset-doors" class="settings-reset" type="button">Reset doors</button>
+        <p class="settings-note">Clears every door, all points and choices</p>
+      </div>
+    </div>
+
+    <!-- Connection points (testing display, see SHOW_POINTS in script.js) -->
+    <div id="points-hud" class="points-hud" hidden aria-live="polite"></div>
+    <div id="points-toast" class="points-toast" aria-hidden="true"></div>
+
+    <!-- SAGE's welcome (new game) and the How to play rules -->
+    <div id="guide" class="guide" hidden role="dialog" aria-modal="true" aria-labelledby="guide-heading">
+      <div class="guide-card">
+        <div class="guide-sage" aria-hidden="true">
+          <span class="o-eyes" id="guide-eyes"><span class="o-eye left"></span><span class="o-eye right"></span></span>
+        </div>
+        <div class="guide-body">
+          <p class="guide-label">SAGE</p>
+          <div id="guide-ask">
+            <p id="guide-heading" class="guide-text">Hi, I'm SAGE, your <strong>S</strong>hared-living <strong>A</strong>dvisor for <strong>G</strong>etting along <strong>E</strong>asily! Before you start, want a quick look at how Common Ground works?</p>
+            <div class="guide-actions">
+              <button id="guide-yes" class="guide-btn primary" type="button">Yes</button>
+              <button id="guide-no" class="guide-btn" type="button">No thanks</button>
+            </div>
+          </div>
+          <div id="guide-rules" hidden>
+            <p class="guide-text guide-title">How to play</p>
+            <ul class="guide-list">
+              <li>You've just moved into a shared apartment with two roommates, Marty and Eve.</li>
+              <li>Each of the 7 doors is a moment from life together. Scroll or use the arrows to turn the circle, then click the front door to open it.</li>
+              <li>In each moment, pick a choice or type what you'd say or do. I'm SAGE, and I can help when you ask.</li>
+              <li>Every choice earns or loses connection points. Thoughtful choices earn the most, and leaning on me isn't always the best move.</li>
+              <li>Click or press Space to skip ahead. The back arrow leaves a door and undoes its points.</li>
+              <li>A finished door locks with a checkmark. Try to build the strongest connection you can across all 7.</li>
+              <li>The gear lets you show or hide points and reset all doors. The ? button brings these rules back.</li>
+            </ul>
+            <div class="guide-actions">
+              <button id="guide-close" class="guide-btn primary" type="button">Got it</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Full-screen white flash used for the door transition -->
+    <div id="whiteout" class="whiteout" aria-hidden="true"></div>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
