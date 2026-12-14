@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- SAGE: the sage-green ring with its two eyes (browser tab icon) -->
+  <ellipse cx="32" cy="32" rx="26.5" ry="28" fill="#ffffff" stroke="#8dc180" stroke-width="6"/>
+  <rect x="19.5" y="24" width="8.5" height="15" rx="2.2" fill="#8dc180"/>
+  <rect x="36" y="24" width="8.5" height="15" rx="2.2" fill="#8dc180"/>
+</svg>
